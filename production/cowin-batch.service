@@ -1,0 +1,20 @@
+# Weekly batch: every caller on dethective.com/tailers + config/cowin_kols.txt, then publish to D1
+# (the Cabal Finder pages). There is no request queue any more, so no watcher runs alongside it.
+[Unit]
+Description=dethective cowin: weekly batch
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/dethective-data
+# the CoinGecko Analyst key ends on 31 Dec 2026: from then on the batch does nothing
+ExecCondition=/bin/sh -c 'test "$(date -u +%%Y%%m%%d)" -le 20261231'
+# runs the private pipeline this repo was extracted from (dethective-data `dd cowin`)
+ExecStart=%h/dethective-data/.venv/bin/dd cowin run --sync-kols --callers --max-requests 80000
+KillSignal=SIGINT
+TimeoutStopSec=120
+Environment=PYTHONUNBUFFERED=1
+Nice=10
+# the server runs other services too: throttle, then stop, the batch before it can squeeze them
+MemoryHigh=900M
+MemoryMax=1200M

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabal Finder</title>
+<meta name="description" content="The wallets that made money on the same memecoins as a Solana wallet, and whether they bought before or after it. Data by CoinGecko API.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75,400;75,500&display=swap">
+<!-- The same styles as dethective.com/tailers/<caller>/cabal (copytraders/src/render.ts there). -->
+<style>
+:root {
+  --paper:#e9edf1; --ink:#152238; --graphite:#5a6878; --rule:#cbd3db; --raised:#f6f8fa;
+  --thread:#2b45e0; --thread-soft:rgba(43,69,224,.12);
+  --mono:"Martian Mono", ui-monospace, monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#121a24; --ink:#e3e8ee; --graphite:#8d9aa9; --rule:#26313d; --raised:#18222e;
+    --thread:#8a9bff; --thread-soft:rgba(138,155,255,.16);
+  }
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--paper); color:var(--ink); font:400 16px/1.5 "Familjen Grotesk", system-ui, sans-serif;
+  font-variant-numeric:tabular-nums; }
+main { max-width:1180px; margin:0 auto; padding:28px 32px 48px; }
+a { color:inherit; text-decoration:underline 1px var(--rule); text-underline-offset:3px; }
+a:hover { text-decoration-color:currentColor; }
+:focus-visible { outline:2px solid var(--thread); outline-offset:3px; border-radius:2px; }
+::selection { background:var(--thread-soft); color:var(--ink); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.bar-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 24px; }
+.brand { font-weight:600; font-size:15px; letter-spacing:-0.01em; margin:0; }
+.brand span { color:var(--graphite); font-weight:400; }
+.pick { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--graphite); }
+.pick select { font:inherit; font-size:14px; color:var(--ink); background:var(--raised); border:1px solid var(--rule);
+  border-radius:8px; padding:6px 10px; max-width:60vw; }
+
+h1 { font-size:clamp(36px, 6vw, 60px); line-height:1; font-weight:700; letter-spacing:-0.035em; margin:56px 0 14px; max-width:16ch; text-wrap:balance; }
+h2 { font-size:22px; font-weight:600; letter-spacing:-0.02em; margin:0; }
+.sub { color:var(--graphite); margin:0; max-width:60ch; text-wrap:pretty; font-size:17px; }
+
+.table-wrap { margin-top:20px; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+table { border-collapse:separate; border-spacing:0; width:100%; font-size:14px; text-align:right; }
+th, td { padding:11px 10px; border-bottom:1px solid var(--rule); white-space:nowrap; vertical-align:middle; }
+thead th { font-weight:500; color:var(--graphite); font-size:13px; vertical-align:bottom; white-space:normal; line-height:1.3; }
+.l { text-align:left; }
+.lead { position:sticky; left:0; z-index:1; background:var(--paper); text-align:left; }
+
+.av { flex:none; border-radius:50%; object-fit:cover; background:var(--rule); }
+.av.ph { display:inline-grid; place-items:center; font-size:22px; font-weight:600; color:var(--graphite); }
+.who-head { display:flex; align-items:center; gap:16px; margin-top:40px; }
+.who-head h1 { margin:0; overflow-wrap:anywhere; }
+
+.chip { display:inline-flex; align-items:center; gap:8px; background:var(--thread-soft); color:var(--thread); font-weight:600;
+  line-height:1; text-decoration:none; border-radius:10px; transition:background .15s var(--ease), transform .15s var(--ease); }
+.chip:hover { background:color-mix(in srgb, var(--thread) 26%, transparent); }
+.chip:active { transform:translateY(1px); }
+.chip span { transition:transform .15s var(--ease); }
+.chip:hover span { transform:translateX(3px); }
+.chip.small { font-size:14px; padding:8px 12px; border-radius:8px; }
+
+.message { margin-top:24px; max-width:60ch; }
+footer { color:var(--graphite); font-size:14px; margin-top:64px; max-width:72ch; }
+footer p { margin:0 0 6px; }
+
+@media (max-width:640px) {
+  main { padding:20px 16px 32px; }
+  th, td { padding:10px 6px; }
+  .lead { max-width:36vw; }
+  .who-head { gap:12px; margin-top:28px; }
+  .who-head .av { width:44px; height:44px; }
+}
+
+/* Cabal Finder: the orbit chart, the timing strip and the table (identical to the live site) */
+:root { --muted:#7b8794; --before:#e8590c; --after:#3b5bdb; }
+@media (prefers-color-scheme: dark) { :root { --muted:#6f7c8b; --before:#e8590c; --after:#5c7cfa; } }
+.cabal .who-head + .sub { margin-top:12px; }
+.cabal .lede { margin:24px 0 0; padding-left:1.1em; font-size:19px; line-height:1.5; }
+.cabal .lede li::marker { color:var(--graphite); }
+.cabal .lede b { font-weight:600; }
+.cabal .meta { margin:10px 0 0; color:var(--graphite); font-size:15px; max-width:72ch; }
+.cabal .stage { display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:20px; align-items:start; margin-top:28px; }
+@media (max-width: 960px) { .cabal .stage { grid-template-columns:1fr; } }
+.cabal .card { background:var(--raised); border-radius:14px; padding:16px; }
+.cabal .orbit-wrap { position:relative; }
+.cabal .orbit-wrap svg { display:block; width:100%; height:auto; }
+.cabal .ring { fill:none; stroke:var(--rule); stroke-width:1; }
+.cabal .ring-label { font:400 10px var(--mono); font-stretch:75%; fill:var(--muted); }
+.cabal .axis-label { font:500 11px var(--mono); font-stretch:75%; fill:var(--graphite); letter-spacing:.04em; text-transform:uppercase; }
+.cabal .tick-label { font:400 10px var(--mono); font-stretch:75%; fill:var(--muted); }
+.cabal .spoke { stroke:var(--rule); stroke-width:1; }
+.cabal .node { cursor:pointer; outline:none; }
+.cabal .node .dot { stroke:var(--raised); stroke-width:2; }
+.cabal .node .ring2 { fill:none; stroke-width:2.5; }
+.cabal .node .name { font:500 11px "Familjen Grotesk", sans-serif; fill:var(--ink); paint-order:stroke; stroke:var(--raised); stroke-width:3px; stroke-linejoin:round; pointer-events:none; }
+.cabal .node .hit { fill:transparent; }
+.cabal .dim .node:not(.on) { opacity:.18; }
+.cabal .dim .node.on .dot, .cabal .node.sel .dot { stroke:var(--ink); }
+.cabal .node.sel .ring2 { stroke:var(--ink) !important; }
+.cabal .node:focus-visible .hit { stroke:var(--thread); stroke-width:2; }
+.cabal .link { stroke:var(--ink); stroke-width:1; opacity:.35; pointer-events:none; }
+.cabal .center-ring { fill:none; stroke:var(--thread); stroke-width:3; }
+.cabal .center-name { font:600 13px "Familjen Grotesk", sans-serif; fill:var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .cabal .node { transition:opacity .2s var(--ease); } }
+.cabal .tip { position:absolute; pointer-events:none; background:var(--ink); color:var(--raised); border-radius:10px;
+  padding:9px 12px; font-size:13px; line-height:1.4; max-width:240px; opacity:0; transform:translateY(4px);
+  transition:opacity .12s, transform .12s; z-index:2; }
+.cabal .tip.on { opacity:1; transform:none; }
+.cabal .tip b { font-weight:600; display:block; }
+.cabal .strip h2 { margin:0; font-size:17px; font-weight:600; letter-spacing:-0.01em; display:flex; align-items:center; gap:8px; }
+.cabal .strip h2 img { width:24px; height:24px; border-radius:50%; }
+.cabal .strip .line { font-size:13px; color:var(--graphite); margin:2px 0 10px; display:flex; flex-wrap:wrap; gap:4px 10px; }
+.cabal .strip-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.cabal .strip-head .who-text { min-width:0; }
+.cabal .strip-head h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cabal .strip-head .line { margin:2px 0 0; }
+.cabal .strip-head .chip { flex:none; }
+
+.cabal .strip svg { display:block; width:100%; height:auto; overflow:visible; }
+.cabal .strip .grid { stroke:var(--rule); stroke-width:1; }
+.cabal .strip .zero { stroke:var(--ink); stroke-width:1.5; }
+.cabal .strip .tick { font:400 10px var(--mono); font-stretch:75%; fill:var(--muted); }
+.cabal .strip .sym { font:500 12px "Familjen Grotesk", sans-serif; fill:var(--ink); }
+.cabal .strip .pnl { font:400 11px var(--mono); font-stretch:75%; fill:var(--graphite); }
+.cabal .strip .hold { stroke-width:2; stroke-linecap:round; opacity:.45; }
+.cabal .strip .buy { stroke:var(--raised); stroke-width:2; }
+.cabal .strip .nobuy { fill:none; stroke:var(--muted); stroke-width:1.5; }
+.cabal .strip .sell { fill:var(--ink); stroke:var(--raised); stroke-width:1.5; }
+.cabal .strip .key { font-size:12px; color:var(--muted); margin:8px 0 0; }
+.cabal details { margin-top:24px; }
+.cabal summary { cursor:pointer; font-size:15px; color:var(--graphite); }
+.cabal #table tbody tr { cursor:pointer; }
+.cabal #table tbody tr:hover, .cabal #table tbody tr.sel { background:var(--thread-soft); }
+.cabal #table tbody tr.sel .lead, .cabal #table tbody tr:hover .lead { background:transparent; }
+.cabal .wallet { font:400 12px var(--mono); font-stretch:75%; color:var(--graphite); margin-left:6px; }
+.cabal .how { margin-top:40px; max-width:68ch; color:var(--graphite); font-size:15px; }
+.cabal .how h2 { color:var(--ink); font-size:18px; margin-bottom:6px; }
+.cabal .how ul { margin:0; padding-left:1.1em; }
+.cabal .how li { margin:2px 0; }
+@media (max-width:640px) { .cabal .lede { font-size:16px; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="bar-top" aria-label="Site">
+  <p class="brand">Cabal Finder <span>· open-source version of <a href="https://dethective.com/tailers">dethective.com/tailers</a></span></p>
+  <label class="pick">Result <select id="pick" aria-label="Choose a result"></select></label>
+</nav>
+<div class="cabal">
+  <div class="who-head"><span id="avatar"></span><h1>Cabal Finder</h1></div>
+  <p class="sub" id="sub"></p>
+  <p class="message" id="message" hidden></p>
+  <div id="results" hidden>
+    <ul class="lede" id="lede"></ul>
+    <div class="stage">
+      <section class="card" aria-label="Orbit chart"><div class="orbit-wrap" id="orbit"></div></section>
+      <aside class="card strip" id="strip" aria-live="polite"></aside>
+    </div>
+    <details id="all">
+      <summary id="show-all"></summary>
+      <div class="table-wrap"><table id="table"><caption class="sr">Wallets that made money on the same tokens</caption><thead></thead><tbody></tbody></table></div>
+    </details>
+  </div>
+  <section class="how">
+    <h2>How it works</h2>
+    <ul>
+      <li id="how-tokens">The memecoins this wallet traded most, launched in the last 30 days</li>
+      <li>CoinGecko's top traders of each one</li>
+      <li>Listed: realized profit on 2+ of the same tokens</li>
+      <li>Timing checked for the wallets with the most tokens in common</li>
+      <li>Same tokens doesn't mean connected wallets</li>
+    </ul>
+  </section>
+</div>
+<footer>
+  <p>On-chain data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>.<span id="updated"></span></p>
+  <p>"Show profile" opens pump.fun with dethective's referral code, as on dethective.com.</p>
+</footer>
+</main>
+<script type="application/json" id="cabal-data"></script>
+<script src="d3-7.9.0.min.js" defer></script>
+<script src="viewer.js" defer></script>
+</body>
+</html>

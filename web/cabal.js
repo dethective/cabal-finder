@@ -219,6 +219,9 @@
     const K = D.kol, cg = svg.append("g").attr("transform", `translate(${C},${C})`);
     defs.append("clipPath").attr("id", "kolclip").append("circle").attr("r", 34);
     cg.append("circle").attr("r", 34).style("fill", "var(--paper)");
+    // the caller's initial, under the avatar: shown when there is no avatar or it fails to load
+    cg.append("text").attr("class", "center-initial").attr("y", 11).attr("text-anchor", "middle")
+      .text((K.name || "?").slice(0, 1).toUpperCase());
     if (K.avatar) cg.append("image").attr("href", K.avatar).attr("x", -34).attr("y", -34).attr("width", 68).attr("height", 68)
       .attr("clip-path", "url(#kolclip)").attr("preserveAspectRatio", "xMidYMid slice");
     cg.append("circle").attr("class", "center-ring").attr("r", 36);

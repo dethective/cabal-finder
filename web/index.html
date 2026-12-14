@@ -105,7 +105,9 @@ footer p { margin:0 0 6px; }
 .cabal .card { background:var(--raised); border-radius:14px; padding:16px; }
 .cabal .orbit-wrap { position:relative; }
 .cabal .orbit-wrap svg { display:block; width:100%; height:auto; }
-.cabal .ring { fill:none; stroke:var(--rule); stroke-width:1; }
+.cabal .ring { fill:none; stroke:var(--rule); stroke-width:1; stroke-opacity:.75; }
+.cabal .orbit-key { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 18px; margin:4px 0 2px; font-size:13px; color:var(--graphite); }
+.cabal .orbit-key span + span::before { content:"·"; margin-right:18px; color:var(--rule); }
 .cabal .ring-label { font:400 10px var(--mono); font-stretch:75%; fill:var(--muted); }
 .cabal .axis-label { font:500 11px var(--mono); font-stretch:75%; fill:var(--graphite); letter-spacing:.04em; text-transform:uppercase; }
 .cabal .tick-label { font:400 10px var(--mono); font-stretch:75%; fill:var(--muted); }

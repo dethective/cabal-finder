@@ -120,6 +120,21 @@
       .attr("role", "img").attr("aria-label", "Wallets that made money alongside this KOL: closer means more tokens won together, left bought before the KOL, right after. The table lists the same data.");
     const defs = svg.append("defs");
 
+    // backdrop: the before half warm, the after half cool, fading out towards the centre; a glow behind the KOL
+    const grad = (id, color, stops) => {
+      const g = defs.append("radialGradient").attr("id", id).attr("gradientUnits", "userSpaceOnUse")
+        .attr("cx", C).attr("cy", C).attr("r", R_OUT + 20);
+      for (const [off, op] of stops) g.append("stop").attr("offset", off).style("stop-color", color).style("stop-opacity", op);
+    };
+    grad("cf-before", "var(--before)", [[0.25, 0], [1, 0.13]]);
+    grad("cf-after", "var(--after)", [[0.25, 0], [1, 0.13]]);
+    grad("cf-glow", "var(--thread)", [[0, 0.45], [0.28, 0]]);
+    const half = (sign) => `M${C},${C - R_OUT - 20} A${R_OUT + 20},${R_OUT + 20} 0 0 ${sign < 0 ? 0 : 1} ${C},${C + R_OUT + 20} Z`;
+    const bg = svg.append("g").attr("class", "backdrop");
+    bg.append("path").attr("d", half(-1)).attr("fill", "url(#cf-before)");
+    bg.append("path").attr("d", half(1)).attr("fill", "url(#cf-after)");
+    bg.append("circle").attr("cx", C).attr("cy", C).attr("r", R_OUT + 20).attr("fill", "url(#cf-glow)");
+
     // rings: tokens won together
     const g0 = svg.append("g");
     for (const v of [2, 3, 5, 10, 20, 50].filter((v) => v <= maxWins)) {
@@ -189,7 +204,7 @@
     });
 
     if (!reduceMotion) {
-      sel.transition().delay((d, i) => 120 + i * 9).duration(700).ease(d3.easeCubicOut)
+      sel.transition().delay((d) => 120 + 520 * Math.hypot(d.x - C, d.y - C) / R_OUT).duration(700).ease(d3.easeCubicOut)
         .attr("transform", (d) => `translate(${d.x},${d.y})`).style("opacity", 1);
     }
 
@@ -201,6 +216,11 @@
       .attr("clip-path", "url(#kolclip)").attr("preserveAspectRatio", "xMidYMid slice");
     cg.append("circle").attr("class", "center-ring").attr("r", 36);
     cg.append("text").attr("class", "center-name").attr("y", 54).attr("text-anchor", "middle").text(K.name);
+
+    const key = el("p", { class: "orbit-key" });
+    key.append(el("span", {}, "Closer: more tokens in common"), el("span", {}, "Bigger: more profit"),
+      el("span", {}, "Avatar: a known KOL"));
+    wrap.append(key);
 
     // tooltip
     const tip = el("div", { class: "tip", role: "tooltip" });

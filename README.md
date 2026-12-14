@@ -3,7 +3,7 @@
 **Which wallets made money on the same memecoins as a pump.fun caller, and did they buy before or after them?**
 
 - **Live:** https://dethective.com/tailers/cupsey/cabal (any caller: `dethective.com/tailers/<caller>/cabal`)
-- **Demo video:** TODO
+- **Demo video:** https://x.com/dethective/status/2132437160339161093
 
 | | |
 |---|---|

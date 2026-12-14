@@ -82,6 +82,11 @@ footer p { margin:0 0 6px; }
 :root { --muted:#7b8794; --before:#e8590c; --after:#3b5bdb; }
 @media (prefers-color-scheme: dark) { :root { --muted:#6f7c8b; --before:#e8590c; --after:#5c7cfa; } }
 .cabal .who-head + .sub { margin-top:12px; }
+/* Share on X / Download: small, in the chart card's top-right corner */
+.cabal .orbit-card { position:relative; }
+.cabal .cf-share { position:absolute; top:12px; right:12px; z-index:3; display:flex; gap:6px; }
+.cabal .chip.xs { font-size:12px; padding:6px 9px; border-radius:7px; gap:5px; }
+@media (max-width:640px) { .cabal .cf-share { position:static; justify-content:flex-end; margin:0 0 4px; } }
 /* The headline numbers: the caller page's stat style, larger; the last one carries the before/after split. */
 .cabal .cf-stats { display:flex; flex-wrap:wrap; gap:20px 0; margin:32px 0 0; }
 .cabal .cf-stats > div { padding:0 32px; border-left:1px solid var(--rule); min-width:0; }

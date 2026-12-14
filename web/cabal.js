@@ -42,18 +42,34 @@
   try { D = JSON.parse(node.textContent); } catch { return; }
   if (!D || !D.wallets || !D.wallets.length) return;
 
-  // ---------- takeaway: what the chart says, as a few short bullets ----------
+  // ---------- takeaway: the headline numbers as a stat row, with a before/after split ----------
   function lede(D) {
-    const K = D.kol, kname = K.name, W = D.wallets, ul = $("lede");
-    const li = (...parts) => { const e = el("li"); e.append(...parts); ul.append(e); };
+    const K = D.kol, kname = K.name, W = D.wallets, row = $("lede");
+    const stat = (label, value, note, cls) => {
+      const d = el("div", cls ? { class: cls } : {});
+      d.append(el("dt", {}, label), el("dd", {}, value));
+      if (note) d.append(el("small", {}, note));
+      row.append(d);
+      return d;
+    };
     const n = K.cowinners, known = W.filter((w) => w.known).length;
-    li(el("b", {}, n.toLocaleString("en")), ` ${n === 1 ? "wallet" : "wallets"} made money on 2+ of the same tokens`);
-    if (known) li(el("b", {}, String(known)), ` ${known === 1 ? "is a known KOL" : "are known KOLs"}`);
+    stat("Made money alongside", n.toLocaleString("en"), `${n === 1 ? "wallet" : "wallets"}, 2+ of the same tokens`);
+    if (known) stat("Known KOLs", known.toLocaleString("en"), "among them");
+    const best = W.reduce((a, w) => (w.pnl > a.pnl ? w : a), W[0]);
+    if (best && best.pnl > 0) stat("Biggest winner", usd(best.pnl), `on ${best.wins} shared tokens`);
     // timing is looked up for the wallets with the most tokens in common (the top of the ranking)
     const timed = W.filter((w) => w.lead_s != null), before = timed.filter((w) => w.lead_s < 0).length;
-    if (timed.length >= 3) li(el("b", {}, String(before)), ` of the top ${timed.length} bought before ${kname}`);
-    const best = W.reduce((a, w) => (w.pnl > a.pnl ? w : a), W[0]);
-    if (best && best.pnl > 0) li("Biggest winner: ", el("b", {}, usd(best.pnl)), ` on ${best.wins} tokens`);
+    if (timed.length >= 3) {
+      const pct = Math.round((100 * before) / timed.length);
+      const d = stat(`Bought before ${kname}`, `${pct}%`, null, "early");
+      const bar = el("span", { class: "split", role: "img",
+        "aria-label": `${before} of the top ${timed.length} bought before ${kname}, ${timed.length - before} after` });
+      const b = el("i", { class: "b" }), a = el("i", { class: "a" });
+      b.style.flexGrow = String(before);
+      a.style.flexGrow = String(timed.length - before);
+      bar.append(b, a);
+      d.append(bar, el("small", {}, `${before} of the top ${timed.length} · ${timed.length - before} after`));
+    }
   }
 
   render(D);

@@ -82,9 +82,23 @@ footer p { margin:0 0 6px; }
 :root { --muted:#7b8794; --before:#e8590c; --after:#3b5bdb; }
 @media (prefers-color-scheme: dark) { :root { --muted:#6f7c8b; --before:#e8590c; --after:#5c7cfa; } }
 .cabal .who-head + .sub { margin-top:12px; }
-.cabal .lede { margin:24px 0 0; padding-left:1.1em; font-size:19px; line-height:1.5; }
-.cabal .lede li::marker { color:var(--graphite); }
-.cabal .lede b { font-weight:600; }
+/* The headline numbers: the caller page's stat style, larger; the last one carries the before/after split. */
+.cabal .cf-stats { display:flex; flex-wrap:wrap; gap:20px 0; margin:32px 0 0; }
+.cabal .cf-stats > div { padding:0 32px; border-left:1px solid var(--rule); min-width:0; }
+.cabal .cf-stats > div:first-child { padding-left:0; border-left:0; }
+.cabal .cf-stats dt { color:var(--graphite); font-size:14px; }
+.cabal .cf-stats dd { margin:4px 0 0; font-size:clamp(30px, 4vw, 40px); font-weight:700; letter-spacing:-0.03em; line-height:1.05; }
+.cabal .cf-stats small { display:block; color:var(--graphite); font-size:13px; margin-top:6px; }
+.cabal .cf-stats .early dd { color:var(--before); }
+.cabal .split { display:flex; gap:2px; width:180px; max-width:100%; height:8px; margin-top:10px; }
+.cabal .split i { display:block; min-width:2px; border-radius:4px; }
+.cabal .split .b { background:var(--before); }
+.cabal .split .a { background:var(--after); }
+@media (prefers-reduced-motion: no-preference) {
+  .cabal .split i { animation:cf-grow .8s var(--ease) both .2s; transform-origin:left; }
+  .cabal .split .a { transform-origin:right; }
+}
+@keyframes cf-grow { from { transform:scaleX(0); } }
 .cabal .meta { margin:10px 0 0; color:var(--graphite); font-size:15px; max-width:72ch; }
 .cabal .stage { display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:20px; align-items:start; margin-top:28px; }
 @media (max-width: 960px) { .cabal .stage { grid-template-columns:1fr; } }
@@ -144,7 +158,11 @@ footer p { margin:0 0 6px; }
 .cabal .how h2 { color:var(--ink); font-size:18px; margin-bottom:6px; }
 .cabal .how ul { margin:0; padding-left:1.1em; }
 .cabal .how li { margin:2px 0; }
-@media (max-width:640px) { .cabal .lede { font-size:16px; } }
+@media (max-width:640px) {
+  .cabal .cf-stats { display:grid; grid-template-columns:1fr 1fr; gap:20px 0; }
+  .cabal .cf-stats > div, .cabal .cf-stats > div:first-child { padding:0 0 0 14px; border-left:1px solid var(--rule); }
+  .cabal .cf-stats dd { font-size:28px; }
+}
 </style>
 </head>
 <body>
@@ -158,7 +176,7 @@ footer p { margin:0 0 6px; }
   <p class="sub" id="sub"></p>
   <p class="message" id="message" hidden></p>
   <div id="results" hidden>
-    <ul class="lede" id="lede"></ul>
+    <dl class="cf-stats" id="lede"></dl>
     <div class="stage">
       <section class="card" aria-label="Orbit chart"><div class="orbit-wrap" id="orbit"></div></section>
       <aside class="card strip" id="strip" aria-live="polite"></aside>

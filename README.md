@@ -18,8 +18,8 @@ the same coins, and were they early?* On a caller's page, the **Cabal Finder** b
 
 ## What you see
 
-- **Takeaways:** how many wallets made money on 2+ of the same tokens, how many are known KOLs, how many of the
-  top ones bought before the caller, the biggest winner.
+- **Headline numbers:** how many wallets made money on 2+ of the same tokens, how many are known KOLs, the
+  biggest winner, and what share of the top ones bought before the caller (with an orange / blue split bar).
 - **Orbit chart:** the caller in the centre. Closer = more tokens won together; left (orange) = usually bought
   **before** the caller, right (blue) = **after**, on a log time scale from minutes to days; dot size = profit;
   known KOLs show their avatar. Hover for details, click for the timing strip.

@@ -150,6 +150,18 @@ footer p { margin:0 0 6px; }
 .cabal .strip .nobuy { fill:none; stroke:var(--muted); stroke-width:1.5; }
 .cabal .strip .sell { fill:var(--ink); stroke:var(--raised); stroke-width:1.5; }
 .cabal .strip .key { font-size:12px; color:var(--muted); margin:8px 0 0; }
+/* Token rows open the token on pump.fun: a soft highlight on hover / keyboard focus. */
+.cabal .strip .row-hit { fill:transparent; }
+.cabal .strip .tok-row { cursor:pointer; outline:none; }
+.cabal .strip .tok-row:hover .row-hit, .cabal .strip .tok-row:focus-visible .row-hit { fill:var(--thread-soft); }
+.cabal .strip .tok-row:focus-visible .row-hit { stroke:var(--thread); stroke-width:1.5; }
+.cabal .strip .tok-row:hover .sym { fill:var(--thread); text-decoration:underline; }
+/* Desktop: the panel is never taller than the screen (a long one scrolls inside its card) and stays in view
+   while the chart beside it scrolls. Picking a wallet from the table scrolls back to it (cabal.js). */
+@media (min-width: 961px) {
+  .cabal .strip { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:var(--rule) transparent; scroll-margin-top:16px; }
+}
 .cabal details { margin-top:24px; }
 .cabal summary { cursor:pointer; font-size:15px; color:var(--graphite); }
 .cabal #table tbody tr { cursor:pointer; }

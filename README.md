@@ -24,7 +24,7 @@ the same coins, and were they early?* On a caller's page, the **Cabal Finder** b
   **before** the caller, right (blue) = **after**, on a log time scale from minutes to days; dot size = profit;
   known KOLs show their avatar. Hover for details, click for the timing strip.
 - **Timing strip:** for one wallet, each shared token: its buy (●) and sell (◆) against the caller's first buy,
-  and its profit. "Show profile" opens the wallet on pump.fun.
+  and its profit. Click a token for its pump.fun chart; "Show profile" opens the wallet on pump.fun.
 - **Table:** every co-winner, with tokens in common, profit and median timing.
 
 ## Run it

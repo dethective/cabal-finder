@@ -35,6 +35,8 @@
   const $ = (id) => document.getElementById(id);
   const day = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const PUMP = (w) => `https://pump.fun/profile/${w}?signup=1&referral=dethective`;
+  const COIN = (mint) => `https://pump.fun/coin/${encodeURIComponent(mint)}?signup=1&referral=dethective`;
+  const SOLANA_MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
   const node = $("cabal-data");
   if (!node || typeof d3 === "undefined") return;
@@ -81,10 +83,15 @@
     const charted = D.wallets.filter((w) => w.lead_s != null).slice(0, CHART_MAX);
     const api = orbit(D, charted, select);
     const tbl = table(D, select);
-    function select(w) {
+    function select(w, byUser) {
       api.select(w);
       tbl.select(w);
       strip(D, w);
+      // picked from the table (or under the chart on a phone) while the panel is off screen: bring it into view
+      const r = $("strip").getBoundingClientRect();
+      if (byUser && (r.top < 0 || r.top > window.innerHeight * 0.6)) {
+        $("strip").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
     }
     select(charted[0] || D.wallets[0]);
   }
@@ -242,8 +249,8 @@
     }
     sel.on("mouseenter", (e, d) => hover(d)).on("mouseleave", () => hover(null))
       .on("focus", (e, d) => hover(d)).on("blur", () => hover(null))
-      .on("click", (e, d) => onSelect(d.w))
-      .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(d.w); } });
+      .on("click", (e, d) => onSelect(d.w, true))
+      .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(d.w, true); } });
 
     return { select: (w) => sel.classed("sel", (d) => d.w === w) };
   }
@@ -291,10 +298,17 @@
 
     trades.forEach((t, i) => {
       const tok = D.tokens[t.mint], y = TOP + i * ROW + ROW / 2, k0 = tok.kol_first_buy;
-      const row = svg.append("g");
       const why = t.first_buy ? "" : t.timing === "no_buy" ? " · received the tokens, no buy"
         : t.timing === "outside_window" ? " · bought more than 15 days away" : " · timing not checked";
-      row.append("title").text(`${tok.symbol || short(t.mint)}: ${usd(t.pnl)}${why}`);
+      const label = `${tok.symbol || short(t.mint)}: ${usd(t.pnl)}${why}`;
+      // the whole row opens the token's chart on pump.fun (referral code, disclosed in the footer)
+      const row = SOLANA_MINT.test(t.mint)
+        ? svg.append("a").attr("class", "tok-row").attr("href", COIN(t.mint)).attr("target", "_blank")
+          .attr("rel", "noopener").attr("aria-label", `${label}. Open the chart on pump.fun`)
+        : svg.append("g");
+      row.append("title").text(SOLANA_MINT.test(t.mint) ? `${label} · open on pump.fun` : label);
+      row.append("rect").attr("class", "row-hit").attr("x", -6).attr("y", y - ROW / 2 + 1)
+        .attr("width", W + 12).attr("height", ROW - 2).attr("rx", 6);
       if (tok.image) row.append("image").attr("href", tok.image).attr("x", 0).attr("y", y - 8).attr("width", 16).attr("height", 16);
       row.append("text").attr("class", "sym").attr("x", 22).attr("y", y + 4).text((tok.symbol || short(t.mint)).slice(0, 8));
       row.append("text").attr("class", "pnl").attr("x", W).attr("y", y + 4).attr("text-anchor", "end").text(usd(t.pnl));
@@ -310,7 +324,7 @@
         row.append("circle").attr("class", "nobuy").attr("cx", L).attr("cy", y).attr("r", 4.5);
       }
     });
-    box.append(el("p", { class: "key" }, "● buy   ◆ sell   ○ no buy"));
+    box.append(el("p", { class: "key" }, "● buy   ◆ sell   ○ no buy   ·   click a token for its pump.fun chart"));
   }
 
   // ---------- table (the accessible twin of the chart) ----------
@@ -328,8 +342,8 @@
       if (w.known) who.append(el("span", {}, w.known.handle + " "));
       who.append(el("span", { class: "wallet" }, short(w.wallet)));
       tr.append(who, el("td", {}, w.wins), el("td", {}, usd(w.pnl)), el("td", { class: "l" }, leadText(w.lead_s)));
-      tr.addEventListener("click", () => onSelect(w));
-      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") onSelect(w); });
+      tr.addEventListener("click", () => onSelect(w, true));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") onSelect(w, true); });
       t.tBodies[0].append(tr);
       rows.set(w, tr);
     }
